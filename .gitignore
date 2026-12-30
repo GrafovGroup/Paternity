@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+.env*
+.private/
+.local/
+.openai/
+*.log
+playwright-report/
+test-results/
+coverage/
+*.local.*
+*.pem
+*.key
+release/
