@@ -12,3 +12,6 @@ coverage/
 *.pem
 *.key
 release/
+.build-*/
+reviewed.json
+release.json

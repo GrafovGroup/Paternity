@@ -1,0 +1,22 @@
+{
+  "name": "paternity-ca",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node src/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run typecheck && npm run build && node --test tests/*.test.mjs",
+    "dev": "npm run build && npm run preview",
+    "preview": "node src/preview.mjs",
+    "release": "node src/build.mjs --release"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "jsdom": "26.1.0",
+    "prettier": "3.6.2"
+  }
+}
