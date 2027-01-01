@@ -21,8 +21,12 @@ export const headers = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Cache-Control': 'no-store',
 }
-export function lookup(raw) {
+export function lookup(raw, languages = '') {
   const pathname = raw.split('?')[0]
+  if (pathname === '/' || pathname === '/index.html') {
+    const french = /^\s*fr(?:-[a-z0-9]+)*(?:[;,\s]|$)/i.test(languages)
+    return { status: 302, location: french ? '/fr/' : '/en/' }
+  }
   if (/^\/(?!\/)[a-zA-Z0-9_.\/-]*$/.test(pathname) && !pathname.includes('..')) {
     const file = join(base, pathname.endsWith('/') ? pathname + 'index.html' : pathname)
     if (existsSync(file)) {
@@ -32,14 +36,18 @@ export function lookup(raw) {
   }
   return { status: 404, file: join(base, '404.html') }
 }
-export function serve(req, res) {
-  const { status, file, location } = lookup(req.url)
+export function serve(req, res, policy = headers) {
+  const { status, file, location } = lookup(req.url, req.headers?.['accept-language'])
   if (location) {
-    res.writeHead(status, { ...headers, Location: location })
+    res.writeHead(status, {
+      ...policy,
+      ...(status === 302 ? { Vary: 'Accept-Language' } : {}),
+      Location: location,
+    })
     res.end()
     return
   }
-  res.writeHead(status, { ...headers, 'Content-Type': mime[extname(file)] })
+  res.writeHead(status, { ...policy, 'Content-Type': mime[extname(file)] })
   res.end(req.method === 'HEAD' ? undefined : readFileSync(file))
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

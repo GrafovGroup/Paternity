@@ -385,12 +385,15 @@ export function pages(c, settings, offers) {
       section(provider[0], provider[1]) +
         section(
           t('Questions about this website', 'Questions sur ce site'),
+          ...(!preview && settings.correspondence ? [esc(settings.correspondence[fr ? 'fr' : 'en'])] : []),
           preview
             ? t(
                 'Our general and privacy contact channels are not open in this preview. The questions page and privacy notice are available below.',
                 'Nos services de renseignements généraux et de confidentialité ne sont pas encore accessibles dans cet aperçu. Consultez la foire aux questions et l’avis de confidentialité ci-dessous.',
               )
-            : `<p>${esc(settings.operator)} · ${mail(settings.generalContact)}</p><p>${text.privacy} · ${mail(settings.privacyContact)}</p>`,
+            : settings.generalContact === settings.privacyContact
+              ? `<p>${t('For questions about the site or your privacy, email', 'Pour toute question sur le site ou la confidentialité, écrivez à')} ${mail(settings.generalContact)}.</p>`
+              : `<p>${esc(settings.operator)} · ${mail(settings.generalContact)}</p><p>${text.privacy} · ${mail(settings.privacyContact)}</p>`,
         ) +
         story(
           t('Protect your information', 'Protégez vos renseignements'),

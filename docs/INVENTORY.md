@@ -2,7 +2,7 @@
 
 ## Routes
 
-The root opens a language chooser. Both homepages and all interior articles use the same topic keys. A missing URL has a separate bilingual 404 document.
+The root sends visitors to `/fr/` for a French primary browser language or `/en/` otherwise. The English homepage is the static fallback. Both homepages and all interior articles use the same topic keys. A missing URL has a separate bilingual 404 document.
 
 | Key | English | Français |
 | --- | --- | --- |
@@ -51,13 +51,17 @@ Keep this outline outside the generated route list until an editor can substanti
 
 ## Visuals and licences
 
-The C1 logo, app icon and 1200 × 630 social cards are project assets. The service scenes are illustrative, generated for this project. They do not identify actual clients, staff or a laboratory. The homepage uses a decorative glass helix. Retain these assets with the site and confirm brand usage rights before any other distribution.
+The C1 logo, app icon and 1200 × 630 social cards are project assets. The service scenes are illustrative, generated for this project. They do not identify actual clients, staff or a laboratory. The glass helix accompanies the privacy explanation. Retain these assets with the site and confirm brand usage rights before any other distribution.
 
 | Asset family | Desktop | Small screen | Use |
 | --- | --- | --- | --- |
-| helix | 1510 × 1041 | 640 × 441 | Language chooser, homepage and 404 background |
-| family | 1440 × 960 | 640 × 427 | At-home guide |
+| helix | 1510 × 1041 | 640 × 441 | Homepage, guide, privacy and 404 background |
+| father | 1536 × 1024 | 720 × 480 | Homepage and About |
+| reading | 1536 × 1024 | 720 × 480 | Common questions and consent |
+| newborn | 1536 × 1024 | 720 × 480 | Prenatal questions |
+| lab | 1536 × 1024 | 720 × 480 | Costs and comparisons |
+| family | 1440 × 960 | 640 × 427 | At-home and regional guides |
 | legal | 1440 × 960 | 640 × 427 | Legal guide |
-| official | 1440 × 960 | 640 × 427 | Immigration and citizenship guide |
+| official | 1440 × 960 | 640 × 427 | Immigration and separate-city guides |
 
-The responsive layouts use a tighter crop on tablets. Service photos are decorative. The C1 wordmark supplies its own accessible name. DM Sans and Montserrat are served locally under the SIL Open Font License 1.1. Retain the [DM Sans notice](../assets/dm-sans-LICENSE.txt) and [Montserrat notice](../assets/montserrat-LICENSE.txt).
+The responsive layouts use a tighter crop on tablets. Every photo has localized alt text. The mixed-case Nunito wordmark uses the original C1 symbol. DM Sans and Montserrat are served locally under the SIL Open Font License 1.1. Retain the [DM Sans notice](../assets/dm-sans-LICENSE.txt) and [Montserrat notice](../assets/montserrat-LICENSE.txt).

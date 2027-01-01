@@ -2,7 +2,7 @@
 
 ## Reproduce the checks
 
-The clean build used Node.js 24.24.0, the committed dependency lock and the commands below. The type check passed. All 10 automated tests passed and a second build produced the same 58 preview files.
+The clean build used Node.js 24.24.0, the committed dependency lock and the commands below. The type check passed. All 11 automated tests passed. The preview contains 68 files.
 
 ```sh
 npm ci --ignore-scripts --no-fund --no-audit
@@ -11,28 +11,20 @@ npm test
 
 | Area | Checks completed |
 | --- | --- |
-| Pages | All 34 HTML documents, one main heading each, unique titles, translation pairs, canonical addresses, structured data, link traversal, local assets and the bilingual missing page |
+| Pages | 32 translated pages, the bilingual 404 and a duplicate English fallback at the root, one main heading each, unique canonical titles, translation pairs, canonical addresses, structured data, link traversal, local assets and the bilingual missing page |
 | Guide | All seven starting choices in both languages, personal-use follow-ups, focus, Back, Start over, history restoration and no stored answers or changed address |
 | Preview | No checkout, tracking, form, phone link, email action, offered price or provider destination. Indexing disabled. The request handler returns a 404 status for unknown paths. |
-| Information mode | Temporary build with synthetic approvals, 33 sitemap URLs, no ads or partner transfer. Missing and expired review checks. |
+| Information mode | Temporary build with synthetic approvals, 32 sitemap URLs, no ads or partner transfer. Missing and expired review checks. |
 | Partner mode | Isolated tests for approved and ineligible purposes, regional conflicts, fees, language pairing, disallowed destinations, cancellation, expiry and simulated return. No connection to a provider. |
-| Browser | Chrome review of the neutral root, both homepages, service layouts, costs and guide. Checked the immigration response and its reset when changing language. Responsive samples included 360, 390, 768 and 1440 CSS pixels. |
+| Browser | Chrome review of automatic language selection, both homepages, service layouts, costs and guide. Checked the immigration response and its reset when changing language. Checked all routes at 320, 390, 768, 1366, 1920, 2560 and 3440 CSS pixels. |
 
 [English homepage](home-en.jpg) · [Page d’accueil en français](home-fr.jpg)
 
-## Local page weight
+## Images and routing
 
-Estimates below are in KiB rounded up. Each counts the larger translation's HTML, CSS, JavaScript, three fonts, both header and footer logos, icons and the corresponding main image once. These are uncompressed file sizes before network overhead. The shared JavaScript is 4,048 bytes, or 1,359 bytes with gzip.
+The homepage preloads the father and daughter photo in one size per device. The smaller WebP is 48 KiB and the larger one is 159 KiB, rounded up. Lower images load lazily. All fonts and images are hosted locally.
 
-| Page | Small image | Large image |
-| --- | ---: | ---: |
-| Home | 193 | 268 |
-| Guide | 163 | 163 |
-| Comparison | 153 | 153 |
-| Costs | 152 | 152 |
-| At home | 211 | 378 |
-| Legal | 192 | 284 |
-| Immigration and citizenship | 207 | 350 |
+Local Apache checks verified temporary root redirects for English, French and missing language headers, including `Vary: Accept-Language` and `Cache-Control: no-store`. The preview and release keep the 32 translated canonical URLs. The English root fallback is excluded from the sitemap.
 
 ## Remaining checks before public release
 

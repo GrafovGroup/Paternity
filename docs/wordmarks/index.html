@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en-CA">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Compare wordmarks · Paternity.ca</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f3f3fc;
+      color: #0b0c20;
+      font-family: system-ui, sans-serif;
+    }
+    main {
+      padding: clamp(16px, 3vw, 36px);
+      max-width: 1480px;
+      margin: auto;
+    }
+    h1 {
+      margin: 0;
+      letter-spacing: -0.035em;
+      font-size: clamp(24px, 3.2vw, 34px);
+    }
+    p {
+      margin: 0.4rem 0 1.5rem;
+      line-height: 1.5;
+      color: #464961;
+    }
+    #options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    button {
+      color: inherit;
+      cursor: pointer;
+      text-align: left;
+      background: white;
+      font: 600 16px system-ui;
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 12px 18px;
+    }
+    button:hover {
+      border-color: #b8b4ff;
+    }
+    button[aria-pressed='true'] {
+      border-color: #3927ef;
+      color: #2211d9;
+    }
+    button:focus-visible {
+      outline: 3px solid #9a60ec;
+      outline-offset: 2px;
+    }
+    strong {
+      background: #edecff;
+      color: #2016c2;
+      border-radius: 7px;
+      margin-right: 10px;
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+    }
+    img {
+      display: block;
+      margin: 13px auto 10px;
+      width: 100%;
+      height: clamp(48px, 4.6vw, 72px);
+      object-fit: contain;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+    nav button {
+      padding: 9px 16px;
+      font-size: 14px;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      margin: auto;
+      border: 0;
+      background: white;
+      height: 88vh;
+    }
+    body.phone iframe {
+      max-width: 390px;
+      height: 844px;
+    }
+    body.dark #options button {
+      background: #0a0a20;
+      color: white;
+    }
+    body.dark #options button[aria-pressed='true'] {
+      border-color: #8656ff;
+    }
+    @media (max-width: 1020px) {
+      #options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 650px) {
+      #options {
+        grid-template-columns: 1fr;
+        gap: 9px;
+      }
+      button {
+        font-size: 14px;
+        padding: 10px 14px;
+      }
+      img {
+        height: 46px;
+        margin: 4px auto 8px;
+      }
+      p {
+        font-size: 15px;
+        margin-bottom: 1rem;
+      }
+    }
+
+    main {
+      max-width: 1250px;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: 18% minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      background: white;
+      border-radius: 16px;
+      padding: 10px 14px 10px 22px;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .pair h2 {
+      margin: 0;
+      font-size: clamp(16px, 1.6vw, 20px);
+      letter-spacing: -0.03em;
+    }
+    .pair button {
+      padding: 8px 14px;
+    }
+    .pair img {
+      margin: 0 auto;
+      height: clamp(55px, 6.2vw, 84px);
+    }
+    body.dark .pair,
+    body.dark .pair button {
+      background: #0a0a20;
+      color: white;
+    }
+    body.dark .pair button[aria-pressed='true'] {
+      border-color: #a095ff;
+    }
+    summary {
+      cursor: pointer;
+      padding: 15px 0;
+      font-weight: 600;
+      color: #2211d9;
+    }
+    #jump {
+      background: #3020de;
+      color: white;
+    }
+    @media (max-width: 880px) {
+      .pair {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding: 12px;
+      }
+      .pair h2 {
+        grid-column: 1/-1;
+      }
+      .pair button {
+        padding: 6px;
+      }
+    }
+    @media (max-width: 560px) {
+      .pair {
+        grid-template-columns: 1fr;
+      }
+      .pair img {
+        height: 48px;
+      }
+      .pair button {
+        padding: 7px 10px;
+      }
+    }
+  </style>
+  <main>
+    <h1>Soft, rounded wordmarks</h1>
+    <p id="note">Select a wordmark to try it in the header and footer below.</p>
+    <div id="rounded">
+      <section class="pair">
+        <h2><strong>J</strong>Nunito</h2>
+        <button data-logo="J" aria-pressed="false"><img src="J.svg" alt="J · Nunito in all caps" /></button>
+        <button data-logo="J-mixed" aria-pressed="true">
+          <img src="J-mixed.svg" alt="J · Nunito in mixed case" />
+        </button>
+      </section>
+      <section class="pair">
+        <h2><strong>K</strong>Quicksand</h2>
+        <button data-logo="K" aria-pressed="false">
+          <img src="K.svg" alt="K · Quicksand in all caps" />
+        </button>
+        <button data-logo="K-mixed" aria-pressed="false">
+          <img src="K-mixed.svg" alt="K · Quicksand in mixed case" />
+        </button>
+      </section>
+      <section class="pair">
+        <h2><strong>L</strong>Fredoka</h2>
+        <button data-logo="L" aria-pressed="false">
+          <img src="L.svg" alt="L · Fredoka in all caps" />
+        </button>
+        <button data-logo="L-mixed" aria-pressed="false">
+          <img src="L-mixed.svg" alt="L · Fredoka in mixed case" />
+        </button>
+      </section>
+      <section class="pair">
+        <h2><strong>M</strong>Dosis</h2>
+        <button data-logo="M" aria-pressed="false"><img src="M.svg" alt="M · Dosis in all caps" /></button>
+        <button data-logo="M-mixed" aria-pressed="false">
+          <img src="M-mixed.svg" alt="M · Dosis in mixed case" />
+        </button>
+      </section>
+      <section class="pair">
+        <h2><strong>N</strong>Kodchasan</h2>
+        <button data-logo="N" aria-pressed="false">
+          <img src="N.svg" alt="N · Kodchasan in all caps" />
+        </button>
+        <button data-logo="N-mixed" aria-pressed="false">
+          <img src="N-mixed.svg" alt="N · Kodchasan in mixed case" />
+        </button>
+      </section>
+    </div>
+    <details>
+      <summary>Compare the earlier designs (A–I)</summary>
+      <div id="options">
+        <button aria-pressed="false">
+          <strong>E</strong>Space Grotesk<img
+            src="E.svg"
+            alt="Paternity.ca in compact bold capitals with a violet .CA"
+          />
+        </button>
+        <button aria-pressed="false">
+          <strong>F</strong>Unbounded<img src="F.svg" alt="Paternity.ca in wide geometric capitals" />
+        </button>
+        <button aria-pressed="false">
+          <strong>G</strong>Comfortaa<img src="G.svg" alt="Paternity.ca in rounded capitals" />
+        </button>
+        <button aria-pressed="false">
+          <strong>H</strong>Exo 2 Italic<img
+            src="H.svg"
+            alt="Paternity.ca in slanted capitals with a violet .CA"
+          />
+        </button>
+        <button aria-pressed="false">
+          <strong>I</strong>MuseoModerno<img
+            src="I.svg"
+            alt="Paternity.ca in curved, retro-futuristic capitals"
+          />
+        </button>
+        <button aria-pressed="false">
+          <strong>A</strong>Montserrat Bold<img
+            src="A.svg"
+            alt="Paternity.ca in bold capitals with a violet dot"
+          />
+        </button>
+        <button aria-pressed="false">
+          <strong>B</strong>Barlow Semi Condensed<img
+            src="B.svg"
+            alt="Paternity.ca in narrow, spaced capitals"
+          />
+        </button>
+        <button aria-pressed="false">
+          <strong>C</strong>Source Serif 4<img src="C.svg" alt="Paternity.ca in serif capitals" />
+        </button>
+        <button aria-pressed="false">
+          <strong>D</strong>Plus Jakarta Sans<img src="D.svg" alt="Paternity.ca in mixed case" />
+        </button>
+      </div>
+    </details>
+    <nav aria-label="Preview controls">
+      <button id="jump">Preview J in mixed case</button>
+      <button id="dark" aria-pressed="false">Dark background</button>
+      <button id="phone" aria-pressed="false">Phone width</button>
+      <button id="lang" lang="fr">Français</button>
+    </nav>
+  </main>
+  <script>
+    const frame = document.createElement('iframe')
+    const options = [...document.querySelectorAll('#rounded button, #options button')]
+    for (const button of options) button.dataset.logo ??= button.querySelector('strong').textContent
+    const local = location.protocol === 'file:'
+    const update = () => {
+      const key = options.find((x) => x.getAttribute('aria-pressed') === 'true').dataset.logo
+      document.querySelector('#jump').textContent =
+        'Preview ' +
+        key[0] +
+        (key.includes('-mixed') ? ' in mixed case' : key[0] >= 'J' ? ' in capitals' : '')
+      for (const img of frame.contentDocument?.querySelectorAll('.identity img') || []) {
+        img.src = new URL(key + (img.closest('footer') ? '-reverse' : '') + '.svg', location.href)
+      }
+    }
+    for (const el of options)
+      el.onclick = () => {
+        for (const item of options) item.setAttribute('aria-pressed', String(item === el))
+        update()
+      }
+    for (const btn of document.querySelectorAll('nav [aria-pressed]'))
+      btn.onclick = () => {
+        const on = document.body.classList.toggle(btn.id)
+        btn.setAttribute('aria-pressed', String(on))
+        if (btn.id === 'dark')
+          for (const opt of options)
+            opt.querySelector('img').src = opt.dataset.logo + (on ? '-reverse' : '') + '.svg'
+      }
+    const lang = document.querySelector('#lang')
+    if (local || location.pathname !== '/wordmarks/') {
+      document.querySelector('#note').textContent =
+        'Compare the five rounded fonts in capitals and mixed case on light and dark backgrounds.'
+      document.querySelector('#jump').hidden = document.querySelector('#phone').hidden = lang.hidden = true
+    } else {
+      document.querySelector('#jump').onclick = () => {
+        frame.contentWindow.scrollTo(0, 0)
+        frame.scrollIntoView({ block: 'start' })
+      }
+      lang.onclick = () => {
+        frame.contentDocument.querySelector('header .lang')?.click()
+      }
+      frame.title = 'Paternity.ca preview'
+      frame.onload = () => {
+        update()
+        const fr = frame.contentDocument?.documentElement.lang.startsWith('fr')
+        lang.lang = fr ? 'en' : 'fr'
+        lang.textContent = fr ? 'English' : 'Français'
+      }
+      frame.src = '/en/'
+      document.body.appendChild(frame)
+    }
+  </script>
+</html>

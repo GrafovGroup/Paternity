@@ -38,6 +38,7 @@ export interface Settings {
   generalContact: string | null
   reviews: Partial<Record<'owner' | 'hosting' | 'privacy' | 'en' | 'fr', Evidence>>
   policy: Pair<string> | null
+  correspondence?: Pair<string>
   commercialEnabled: boolean
   allowedPaths: string[]
   offers: Offer[]
@@ -127,7 +128,8 @@ export function resolve(c: Settings = defaults, now = Date.now()) {
     !mail(c.privacyContact) ||
     !mail(c.generalContact) ||
     !plain(c.policy?.en) ||
-    !plain(c.policy?.fr)
+    !plain(c.policy?.fr) ||
+    (c.correspondence !== undefined && (!plain(c.correspondence?.en) || !plain(c.correspondence?.fr)))
   )
     throw Error('Operator, verified contacts and bilingual policy required.')
   const checks = ['owner', 'hosting', 'privacy', 'en', 'fr'] as const

@@ -7,20 +7,34 @@ import { serve, lookup, headers } from '../src/preview.mjs'
 const read = (path) => fs.readFileSync(path, 'utf8')
 const asFile = (path) => 'dist' + path + (path.endsWith('/') ? 'index.html' : '')
 const preview = read('assets/site.js')
-const pages = ['/', '/404.html', ...locales.flatMap((l) => Object.keys(routes).map((k) => url(k, l)))]
+const pages = ['/404.html', ...locales.flatMap((l) => Object.keys(routes).map((k) => url(k, l)))]
 const go = (address) => {
   const content = read(asFile(address))
   return new JSDOM(content, { url: origin + address, runScripts: 'outside-only' })
 }
-test('34 static documents, canonical URLs, reciprocal translations and complete link graph', () => {
-  assert.equal(pages.length, 34)
+test('33 unique documents, canonical URLs, reciprocal translations and complete link graph', () => {
+  assert.equal(pages.length, 33)
   const names = new Set()
-  const visited = new Set(['/'])
+  const visited = new Set(['/en/'])
   const paths = new Map()
   for (const path of pages) {
     const dom = go(path),
       d = dom.window.document
     assert.equal(d.querySelectorAll('h1').length, 1, path)
+    assert.match(d.querySelector('link[rel="stylesheet"]').href, /site\.css\?v=[a-f0-9]{12}$/)
+    const publicCopy = [
+      d.body.textContent,
+      ...Array.from(d.querySelectorAll('[alt],[aria-label],[title],[content]'), (el) =>
+        ['alt', 'aria-label', 'title', 'content'].map((key) => el.getAttribute(key)).join(' '),
+      ),
+    ]
+      .join(' ')
+      .replace(/\s+/g, ' ')
+    assert.doesNotMatch(
+      publicCopy,
+      /AI[- ]generated|généré(?:e|s|es)? par (?:l[’'])?IA|(?:images?|photos?|visuels?).{0,40}(?:illustrative|illustration|indicatif|non contractuel|for reference only)|confirm.{0,40}(?:pictured|shown in the photo)/i,
+      path,
+    )
     assert.ok(!names.has(d.title), path)
     names.add(d.title)
     assert.match(d.querySelector('meta[name="robots"]').content, /noindex/)
@@ -63,19 +77,15 @@ test('34 static documents, canonical URLs, reciprocal translations and complete 
       assert.equal(d.querySelectorAll('link[hreflang]').length, 3)
       assert.equal(
         d.querySelector('link[hreflang="x-default"]').href,
-        ['/', '/en/', '/fr/'].includes(path)
-          ? origin + '/'
-          : d.querySelector('link[hreflang="en-CA"]').href,
+        d.querySelector('link[hreflang="en-CA"]').href,
       )
-      if (path !== '/') {
-        const l = path.slice(1, 3),
-          second = l === 'en' ? 'fr' : 'en'
-        const key = Object.keys(routes).find((k) => url(k, l) === path)
-        for (const lang of locales)
-          assert.equal(d.querySelector('link[hreflang="' + lang + '-CA"]').href, origin + url(key, lang))
-        assert.equal(d.querySelector('header .lang').href, origin + url(key, second))
-        assert.equal(d.documentElement.lang, l + '-CA')
-      }
+      const l = path.slice(1, 3),
+        second = l === 'en' ? 'fr' : 'en'
+      const key = Object.keys(routes).find((k) => url(k, l) === path)
+      for (const lang of locales)
+        assert.equal(d.querySelector('link[hreflang="' + lang + '-CA"]').href, origin + url(key, lang))
+      assert.equal(d.querySelector('header .lang').href, origin + url(key, second))
+      assert.equal(d.documentElement.lang, l + '-CA')
     }
     assert.ok(!d.querySelector('input,form,textarea,iframe,video,embed,object,[onclick],[style]'))
     assert.doesNotMatch(
@@ -85,7 +95,7 @@ test('34 static documents, canonical URLs, reciprocal translations and complete 
     dom.window.close()
   }
   for (const k of visited) for (const v of paths.get(k) || []) visited.add(v)
-  assert.equal(visited.size, 33)
+  assert.equal(visited.size, 32)
 })
 test('Preview, deployment manifest, type and image assets, static fallback and response policy', () => {
   const files = fs
@@ -181,10 +191,10 @@ for (const lang of locales)
   })
 
 test('Preview server serves HTML, assets, redirects, HEAD and a bilingual missing page', () => {
-  function visit(url, method = 'GET') {
+  function visit(url, method = 'GET', languages = '') {
     const response = {}
     serve(
-      { url, method },
+      { url, method, headers: { 'accept-language': languages } },
       {
         writeHead(code, headers) {
           Object.assign(response, { code, headers })
@@ -197,6 +207,21 @@ test('Preview server serves HTML, assets, redirects, HEAD and a bilingual missin
     assert.equal(response.headers['Referrer-Policy'], 'no-referrer')
     return response
   }
+  for (const [languages, target] of [
+    ['', '/en/'],
+    ['en-CA,fr;q=0.9', '/en/'],
+    ['fr-CA,fr;q=0.9', '/fr/'],
+    ['FR', '/fr/'],
+    ['de', '/en/'],
+  ]) {
+    const res = visit('/', 'GET', languages)
+    assert.equal(res.code, 302)
+    assert.equal(res.headers.Location, target)
+    assert.equal(res.headers.Vary, 'Accept-Language')
+    assert.equal(visit('/en/', 'GET', languages).code, 200)
+    assert.equal(visit('/fr/', 'GET', languages).code, 200)
+  }
+  assert.equal(read(asFile('/')), read(asFile('/en/')))
   for (const addr of pages) {
     const res = visit(addr)
     assert.match(res.headers['Content-Type'], /^text\/html/)

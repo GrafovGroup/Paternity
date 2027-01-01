@@ -3,7 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { routes, locales, origin, url } from './routes.mjs'
 import { content } from './content.mjs'
-import { landing, render } from './layout.mjs'
+import { missingPage, render } from './layout.mjs'
 import { pages } from './pages.mjs'
 import { resolve, defaults, publicOffers } from './release.ts'
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -19,16 +19,19 @@ export function build(config = defaults, dir = path.join(root, 'dist')) {
     fs.writeFileSync(full, data)
   }
   try {
-    const addresses = ['/']
-    write('index.html', landing(preview))
-    write('404.html', landing(preview, true))
+    const addresses = []
+    write('404.html', missingPage())
+    if (!preview) write('.htaccess', fs.readFileSync(path.join(root, 'src/apache.conf')))
     for (const locale of locales) {
       const c = content(locale)
       const localPages = pages(c, cfg, publicOffers(cfg, locale))
       for (const key of Object.keys(routes)) {
         const address = url(key, locale)
         addresses.push(address)
-        write(address + 'index.html', render(key, locale, localPages, c, cfg))
+        const html = render(key, locale, localPages, c, cfg)
+        write(address + 'index.html', html)
+        // Static hosts without language routing still open a usable English home.
+        if (address === '/en/') write('index.html', html)
       }
     }
     write(
@@ -93,5 +96,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     .filter((x) => fs.statSync(path.join(output, x)).isFile())
     .sort()
   if (!args.length) fs.writeFileSync(path.join(root, 'docs', 'manifest.txt'), manifest.join('\n') + '\n')
-  console.log(cfg.mode + ': ' + urls.length + ' routes plus 404, ' + manifest.length + ' files')
+  console.log(
+    cfg.mode +
+      ': ' +
+      urls.length +
+      ' canonical routes plus root fallback and 404, ' +
+      manifest.length +
+      ' files',
+  )
 }

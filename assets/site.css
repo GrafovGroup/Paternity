@@ -5,8 +5,7 @@
   --muted: #41435a;
   --line: #dadcee;
   --ice: #f4f3ff;
-  --edge: 5.3vw;
-  --max: 1330px;
+  --edge: max(3.8vw, env(safe-area-inset-left), env(safe-area-inset-right));
   --title: 'Montserrat', Arial, sans-serif;
   font:
     100% 'DM Sans',
@@ -73,7 +72,7 @@ summary:focus-visible {
   color: #0b0834;
 }
 .wrap {
-  width: min(var(--max), 100% - var(--edge) * 2);
+  width: calc(100% - var(--edge) * 2);
   margin: auto;
 }
 .skip {
@@ -111,13 +110,13 @@ header {
 }
 .bar {
   justify-content: space-between;
-  height: clamp(84px, 7.2vw, 110px);
+  height: clamp(84px, 7.2vw, 7.4rem);
   gap: 2rem;
 }
 .identity {
   display: inline-block;
   flex-shrink: 0;
-  width: clamp(222px, 21vw, 316px);
+  width: clamp(222px, 22vw, 20rem);
   text-decoration: none;
   line-height: 1;
 }
@@ -194,8 +193,74 @@ header {
   mask-image: linear-gradient(to right, transparent, #000 35%);
 }
 .hero-copy {
-  padding: clamp(74px, 6.4vw, 108px) 0 clamp(74px, 6.5vw, 115px);
-  max-width: 62%;
+  padding-block: clamp(3.8rem, 6vw, 8rem);
+  max-width: 53%;
+}
+.portrait {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 46%;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: 16% 0 0 16% / 55% 0 0 55%;
+  box-shadow:
+    -1vw 0 #fff9,
+    -1.55vw 0 #dcd8ff;
+}
+.hero-photo,
+picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero-photo img {
+  object-position: 49% 37%;
+}
+.context-photo,
+.side-photo {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 2.15;
+  border-radius: clamp(14px, 1.4vw, 28px);
+}
+.context-photo {
+  margin-top: 2rem;
+}
+.purpose .context-photo {
+  aspect-ratio: 1.85;
+  margin-top: 0;
+}
+.side-photo {
+  margin-bottom: 1.6rem;
+  aspect-ratio: 1.5;
+}
+@media (min-width: 681px) {
+  .hero h1 {
+    font-size: min(4.6vw, 6.3rem);
+  }
+}
+@media (min-width: 1600px) {
+  :root {
+    font-size: clamp(100%, 1vw, 150%);
+  }
+  .hero-copy {
+    padding-block: 5.5vw;
+  }
+}
+@media (min-width: 2300px) {
+  .reading article:has(> section:nth-of-type(3)):not(:has(.sheet, .guide)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem 4vw;
+    align-items: start;
+  }
+  .reading article:has(> section:nth-of-type(3)):not(:has(.sheet, .guide)) > :is(section, aside) {
+    margin-block: 0;
+  }
+  .reading article > :is(aside, .note) {
+    grid-column: 1 / -1;
+  }
 }
 .eyebrow {
   color: var(--blue);
@@ -314,6 +379,14 @@ h1 span {
   padding: clamp(30px, 2.6vw, 42px) 1.8vw;
   position: relative;
   transition: background-color 0.2s;
+}
+.route svg:last-child {
+  width: 1.1em;
+  height: 1.1em;
+  transition: transform 180ms ease;
+}
+.route:is(:hover, :focus-visible) svg:last-child {
+  transform: translateX(4px);
 }
 .route svg:first-child {
   height: 1.55em;
@@ -653,9 +726,7 @@ footer a:hover {
   .nav button {
     font-size: 0.82rem;
   }
-  .hero-copy {
-    max-width: 67%;
-  }
+
   .hero .intro {
     max-width: 47vw;
   }
@@ -733,8 +804,7 @@ footer a:hover {
     border-bottom: 1px solid var(--line);
   }
   .hero-copy {
-    max-width: 78%;
-    padding-block: 4rem;
+    padding-block: 3.2rem;
   }
   .hero-img {
     width: 60%;
@@ -742,7 +812,7 @@ footer a:hover {
     mask-image: linear-gradient(to right, transparent 0%, #000 56%);
   }
   .hero .intro {
-    max-width: 54vw;
+    max-width: 46vw;
   }
   .lead-actions {
     gap: 1.4rem;
@@ -784,7 +854,7 @@ footer a:hover {
 }
 @media (max-width: 680px) {
   :root {
-    --edge: 6vw;
+    --edge: max(16px, 4vw, env(safe-area-inset-left), env(safe-area-inset-right));
   }
   body {
     font-size: 1.05rem;
@@ -805,6 +875,15 @@ footer a:hover {
   .lang:before {
     right: -0.26rem;
   }
+  .portrait {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.74;
+    border-radius: 55% 55% 0 0 / 12% 12% 0 0;
+    box-shadow:
+      0 -7px #fffb,
+      0 -11px #dcd8ff;
+  }
   .hero {
     display: flex;
     flex-direction: column;
@@ -815,7 +894,7 @@ footer a:hover {
   }
   .hero-copy {
     max-width: none;
-    padding: 2.7rem 0 1rem;
+    padding: 2.2rem 0 2.45rem;
   }
   .hero-img {
     width: 100%;
@@ -1010,12 +1089,16 @@ footer a:hover {
   h1 {
     font-size: 5.6vw;
   }
+  .hero .lead-actions {
+    gap: 0.5rem 1rem;
+    max-width: 47vw;
+  }
+  .hero .lead-actions :is(.under, .action) {
+    font-size: 0.8rem;
+  }
   .hero .intro {
     font-size: 1.08rem;
   }
-}
-h1 b.first {
-  font-weight: inherit;
 }
 .intro {
   text-wrap: pretty;
@@ -1029,11 +1112,8 @@ h1 b.first {
   }
 }
 @media (max-width: 680px) {
-  h1 b.first {
-    display: block;
-  }
-  h1 {
-    font-size: clamp(2.35rem, 11.4vw, 3.85rem);
+  .hero:lang(en) h1 {
+    font-size: min(8.8vw, 3.75rem);
   }
   .lead-actions .action,
   .lead-actions .under {
@@ -1049,9 +1129,6 @@ h1 b.first {
   }
   .hero .eyebrow {
     letter-spacing: 0.055em;
-  }
-  .hero .bar .identity {
-    max-width: 51vw;
   }
   .bar-right {
     gap: 0.1rem;
@@ -1205,7 +1282,8 @@ h1 b.first {
   align-items: center;
 }
 .purpose p {
-  margin-bottom: 1rem;
+  max-width: 64ch;
+  margin-block: 1rem;
   color: var(--muted);
 }
 .reading article > section + section,
@@ -1221,6 +1299,10 @@ h1 b.first {
 }
 .reading h3 {
   margin-top: 1.4rem;
+}
+.reading p,
+.reading li {
+  max-width: 72ch;
 }
 .reading p,
 .checks li,
@@ -1269,6 +1351,10 @@ h1 b.first {
 }
 .example h2 {
   font-size: 1.43rem;
+}
+.related:has(.side-photo) {
+  border: none;
+  padding-top: 0;
 }
 .related {
   border-top: 3px solid var(--blue);
@@ -1379,7 +1465,7 @@ h1 b.first {
   letter-spacing: -0.02em;
 }
 .bottom .identity {
-  width: min(100%, 242px);
+  width: min(100%, 17rem);
 }
 .bottom nav a {
   display: block;
@@ -1447,6 +1533,9 @@ h1 b.first {
     justify-content: space-between;
     width: 100%;
   }
+  .side-photo {
+    aspect-ratio: 2.05;
+  }
   .reading,
   .purpose {
     grid-template-columns: minmax(0, 1fr);
@@ -1455,6 +1544,9 @@ h1 b.first {
   .entry .hero-img {
     width: 58%;
     mask-image: linear-gradient(to right, transparent 20%, #000 92%);
+  }
+  .route svg:last-child {
+    margin-left: auto;
   }
   .route {
     justify-content: flex-start;
@@ -1578,6 +1670,8 @@ h1 b.first {
   .actions,
   .lead-actions,
   .hero-img,
+  .portrait,
+  picture,
   button,
   .endcap,
   .guide,

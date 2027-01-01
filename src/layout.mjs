@@ -1,6 +1,14 @@
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { picture } from './photos.mjs'
 import { origin, url, escape as esc } from './routes.mjs'
+// The production host gives stylesheets a seven-day cache lifetime.
+const cssVersion = createHash('sha256')
+  .update(readFileSync(new URL('../assets/site.css', import.meta.url)))
+  .digest('hex')
+  .slice(0, 12)
 const brand = (reverse = false) =>
-  `<img width="1113" height="222" alt="Paternity.ca" src="/assets/Paternity.ca-C1${reverse ? '-Reverse' : ''}.svg">`
+  `<img width="1114" height="222" alt="Paternity.ca" src="/assets/Paternity.ca-Nunito${reverse ? '-Reverse' : ''}.svg">`
 function document({
   lang = 'en',
   title,
@@ -17,7 +25,7 @@ function document({
     ? ['en', 'fr', 'x-default']
         .map(
           (k) =>
-            `<link rel="alternate" hreflang="${k === 'x-default' ? k : k + '-CA'}" href="${origin}${k === 'x-default' ? (alt.en === '/en/' ? '/' : alt.en) : alt[k]}">`,
+            `<link rel="alternate" hreflang="${k === 'x-default' ? k : k + '-CA'}" href="${origin}${k === 'x-default' ? alt.en : alt[k]}">`,
         )
         .join('\n')
     : ''
@@ -41,8 +49,8 @@ ${alternates}
 ${alt ? `<meta property="og:url" content="${absolute}">` : ''}
 <link rel="icon" type="image/svg+xml" href="/assets/Paternity.ca-C1-Symbol.svg">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-${preload ? '<link rel="preload" as="image" href="/assets/helix.webp" media="(min-width:681px)"><link rel="preload" as="image" href="/assets/helix-small.webp" media="(max-width:680px)">' : ''}
-<link rel="stylesheet" href="/assets/site.css">
+${preload ? '<link rel="preload" as="image" href="/assets/father.webp" media="(min-width:681px)"><link rel="preload" as="image" href="/assets/father-small.webp" media="(max-width:680px)">' : ''}
+<link rel="stylesheet" href="/assets/site.css?v=${cssVersion}">
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>` : ''}
 <script defer src="/assets/site.js"></script>
 </head>
@@ -50,34 +58,13 @@ ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replaceA
 </html>\n`
 }
 
-export function landing(preview, missing = false) {
-  const title = missing
-    ? 'Page not found · Page introuvable'
-    : 'Paternity.ca | Canada · English et français'
-  const choices = `<div class="entry-buttons"><a lang="en-CA" class="action" href="/en/">English</a><a lang="fr-CA" class="action outline" href="/fr/">Français</a></div>`
+export function missingPage() {
+  const title = 'Page not found · Page introuvable'
   const body = `<main class="entry"><div class="wrap"><div class="identity">${brand()}</div>
- <h1>${missing ? 'Page not found' : 'Paternity testing in Canada'}<span class="blue" lang="fr-CA">${missing ? 'Page introuvable' : 'Tests de paternité au Canada'}</span></h1>
- ${choices}</div><div class="hero-img" aria-hidden="true"></div></main>`
-  return document({
-    title,
-    body,
-    path: missing ? '/404.html' : '/',
-    alt: missing ? null : { en: '/en/', fr: '/fr/' },
-    noindex: preview || missing,
-    description: missing
-      ? 'Page not found · Page introuvable'
-      : 'A Canadian guide to paternity testing. Guide canadien des tests de paternité.',
-    preload: true,
-    schema: missing
-      ? null
-      : {
-          '@context': 'https://schema.org',
-          '@type': 'WebSite',
-          name: 'Paternity.ca',
-          url: origin + '/',
-          inLanguage: ['en-CA', 'fr-CA'],
-        },
-  })
+ <h1>Page not found<span class="blue" lang="fr-CA">Page introuvable</span></h1>
+ <div class="entry-buttons"><a lang="en-CA" class="action" href="/en/">Home</a><a lang="fr-CA" class="action outline" href="/fr/">Accueil</a></div>
+ </div><div class="hero-img" aria-hidden="true"></div></main>`
+  return document({ title, body, path: '/404.html', description: title })
 }
 
 export function render(key, locale, pages, c, cfg) {
@@ -128,16 +115,24 @@ export function render(key, locale, pages, c, cfg) {
   const end = home
     ? `<section class="endcap"><div class="wrap closer"><h2>${t('Unsure where to start?', 'Par où commencer?')}</h2>${choose}</div></section>`
     : ''
-  const photo = p.image
-    ? `<picture><source media="(max-width:680px)" srcset="/assets/${p.image}-small.webp"><img width="1440" height="960" src="/assets/${p.image}.webp" alt="" fetchpriority="high"></picture>`
-    : ''
+  const introImage = p.image || { prenatal: 'newborn', rights: 'reading', about: 'father' }[key]
+  const sideImage = {
+    choose: 'helix',
+    compare: 'lab',
+    cost: 'lab',
+    help: 'reading',
+    apart: 'official',
+    coverage: 'family',
+    privacy: 'helix',
+  }[key]
+  const photo = introImage ? picture(introImage, t, 'article-photo', true) : ''
   const crumbs = `<nav class="crumb" aria-label="${t('Breadcrumb', 'Fil d’Ariane')}">${href('home', name)} <span aria-hidden="true">/</span> <span aria-current="page">${p.title}</span></nav>`
   const actions = p.image
     ? `<div class="lead-actions">${key === 'personal' ? choose : href(key === 'official' ? 'rights' : 'apart', key === 'official' ? pages.rights.title : pages.apart.title, 'action')}${href('compare', text.compare, 'under')}</div>`
     : ''
-  const article = `<div class="intro-band ${p.image ? 'illustrated' : ''}"><div class="wrap cols"><div>${crumbs}<h1>${p.title}</h1><p>${p.lead}</p>${actions}</div>${photo}</div></div>
+  const article = `<div class="intro-band ${introImage ? 'illustrated' : ''}"><div class="wrap cols"><div>${crumbs}<h1>${p.title}</h1><p>${p.lead}</p>${actions}</div>${photo}</div></div>
  <div class="wrap reading"><article>${p.body}</article>
- <aside class="related"><h2>${t('Related guides', 'Guides connexes')}</h2>${p.related.map((id) => href(id, pages[id].title)).join('')}</aside></div>`
+ <aside class="related">${sideImage ? picture(sideImage, t, 'side-photo') : ''}<h2>${t('Related guides', 'Guides connexes')}</h2>${p.related.map((id) => href(id, pages[id].title)).join('')}</aside></div>`
   return document({
     lang: locale,
     path,

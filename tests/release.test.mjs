@@ -135,13 +135,15 @@ test('Reject wrong purpose, missing scope, price, approval, language or destinat
     )
   }
 })
-test('Offline information build has 33 sitemap entries and no commercial transfer', (t) => {
+test('Offline information build has 32 sitemap entries and no commercial transfer', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'paternity-info-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   const out = path.join(dir, 'site')
   const routes = build({ ...settings, mode: 'information' }, out)
   const sitemap = fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8')
-  assert.equal(sitemap.match(/<url>/g).length, 33)
+  assert.equal(sitemap.match(/<url>/g).length, 32)
+  assert.ok(!routes.includes('/'))
+  assert.match(fs.readFileSync(path.join(out, '.htaccess'), 'utf8'), /HTTP:Accept-Language/)
   for (const route of routes) {
     const s = fs.readFileSync(path.join(out, route, 'index.html'), 'utf8')
     assert.doesNotMatch(s, /noindex|data-offer|TEST-RECORD|Test seller/)
@@ -203,4 +205,25 @@ test('Release command rejects the synthetic provider, test domains and preview s
     () => releaseConfig(JSON.stringify({ mode: 'information', operator: 'a@example.org' })),
     /Test data/,
   )
+})
+
+test('A shared inbox is shown once with its bilingual routing notice only in public builds', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'paternity-contact-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const cfg = {
+    ...settings,
+    mode: 'information',
+    generalContact: settings.privacyContact,
+    correspondence: { en: 'Forwarding notice', fr: 'Avis de transfert' },
+  }
+  assert.throws(() => resolve({ ...cfg, correspondence: { en: 'Incomplete' } }))
+  for (const mode of ['preview', 'information']) {
+    const out = path.join(dir, mode)
+    build({ ...cfg, mode }, out)
+    for (const l of locales) {
+      const raw = fs.readFileSync(path.join(out, url('contact', l), 'index.html'), 'utf8')
+      assert.equal(raw.split('mailto:' + cfg.generalContact).length - 1, Number(mode === 'information'))
+      assert.equal(raw.includes(cfg.correspondence[l]), mode === 'information')
+    }
+  }
 })
